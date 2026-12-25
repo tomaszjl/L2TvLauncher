@@ -33,10 +33,10 @@ Measured on the same Shield with the same six Favorites:
 |---|---:|---:|---:|
 | Upstream release | ~137 MB | ~70 MB | ~32 MB |
 | Fork baseline (same source, new id) | 143 MB | 67.7 MB | 35 MB |
-| **Fork, software-rendered** | **37–41 MB steady** | **6.5–6.6 MB** | **8.8 MB** |
+| **Fork, software-rendered** | **37–43 MB steady** | **6.5–6.8 MB** | **8.8–10.3 MB** |
 
-The fork is ~71–74% lighter in PSS than upstream on this Shield, beats the
-README's 59 MB target in steady state, and had one transient ~62 MB sample
+The fork is ~69–74% lighter in PSS than upstream on this Shield, beats the
+README's 59 MB target in steady state, and showed transient 62–69 MB samples
 immediately after reinstall (shared APK pages while the package was replaced).
 The home screen is a static card row, so software rendering is visually
 indistinguishable here; D-pad navigation, settings and backup restore were
