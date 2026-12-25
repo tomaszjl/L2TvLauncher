@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="app_name" translatable="false">L2TvLauncher</string>
+    <string name="app_name" translatable="false">L2TvLauncher Shield</string>
     <color name="ic_launcher_background">#0D0D12</color>
     <string name="open">Open</string>
     <string name="favorite">Add to Favorites</string>

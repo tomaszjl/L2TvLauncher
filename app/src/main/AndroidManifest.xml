@@ -45,11 +45,13 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- Shield optimization: software rendering avoids ~65 MB Skia/HWUI native heap. -->
         <activity
             android:name=".ui.LauncherActivity"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode|navigation"
             android:excludeFromRecents="true"
             android:exported="true"
+            android:hardwareAccelerated="false"
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
             android:stateNotNeeded="true">

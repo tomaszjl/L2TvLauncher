@@ -16,12 +16,12 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.leanbitlab.l2tvlauncher"
+        applicationId = "dev.tjl.l2shield"
         minSdk = 21
         targetSdk = 36
         // Raise both for every release; the tag must be "v" + versionName
-        versionCode = 10000
-        versionName = "1.0.0"
+        versionCode = 10001
+        versionName = "1.0.0-shield.1"
     }
 
     // No dependency metadata blob in the APK (IzzyOnDroid/F-Droid)
