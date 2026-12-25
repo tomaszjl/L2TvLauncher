@@ -22,6 +22,12 @@ class MediaLogicTest {
         assertEquals(8, sampleSize(8000, 100))
     }
 
+    @Test fun sampleSizeSupports4K() {
+        assertEquals(1, sampleSize(3840, 2160, 3840, 2160))
+        assertEquals(2, sampleSize(5120, 2880, 3840, 2160))
+        assertEquals(2, sampleSize(3841, 2160, 3840, 2160))
+    }
+
     @Test fun dayNightChoice() {
         assertEquals("wallpaper_night", wallpaperName(true, 5) { true })
         assertEquals("wallpaper_day", wallpaperName(true, 6) { true })

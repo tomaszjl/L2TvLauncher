@@ -72,6 +72,21 @@ class PictureMemoryTest {
     }
 
     @Test
+    fun theWallpaperCacheIsDecodedAgainForADifferentTargetSize() {
+        val cache = RuntimeEnvironment.getApplication().cacheDir
+        val dir = File(cache, "pictures").apply { mkdirs() }
+        val wallpaper = File(dir, "wallpaper")
+        val bitmap = Bitmap.createBitmap(400, 200, Bitmap.Config.RGB_565)
+        wallpaper.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val small = WallpaperLoader(dir, cache).load(false, maxWidth = 200, maxHeight = 100)!!
+        assertEquals(200 to 100, small.width to small.height)
+        // The cached 200x100 copy must not satisfy a later 4K-sized request.
+        val full = WallpaperLoader(dir, cache).load(false, maxWidth = 400, maxHeight = 200)!!
+        assertEquals(400 to 200, full.width to full.height)
+        assertEquals(400 * 200 * 2, full.byteCount)
+    }
+
+    @Test
     fun theWallpaperIsDecodedOnlyOnce() {
         val cache = RuntimeEnvironment.getApplication().cacheDir
         val dir = File(cache, "pictures").apply { mkdirs() }

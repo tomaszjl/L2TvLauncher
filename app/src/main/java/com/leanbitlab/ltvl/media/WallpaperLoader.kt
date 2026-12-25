@@ -32,39 +32,48 @@ class WallpaperLoader(private val dir: File, private val cacheDir: File) {
 
     private fun file(timeBased: Boolean, hour: Int) = File(dir, wallpaperName(timeBased, hour) { File(dir, it).isFile })
 
-    private fun key(file: File) = "${file.name}:${file.lastModified()}:${file.length()}"
+    private fun key(file: File, maxWidth: Int, maxHeight: Int) =
+        "${file.name}:${file.lastModified()}:${file.length()}:${maxWidth}x$maxHeight"
 
     fun exists(timeBased: Boolean) = file(timeBased, Calendar.getInstance().get(Calendar.HOUR_OF_DAY)).isFile
 
     /** The current picture if it is still in memory. Cheap enough for the main thread. */
-    fun cached(timeBased: Boolean, hour: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)): Bitmap? =
-        cached?.takeIf { it.first == key(file(timeBased, hour)) }?.second
+    fun cached(
+        timeBased: Boolean,
+        hour: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
+        maxWidth: Int = 1920,
+        maxHeight: Int = 1080
+    ): Bitmap? = cached?.takeIf { it.first == key(file(timeBased, hour), maxWidth, maxHeight) }?.second
 
     fun load(
         timeBased: Boolean,
-        hour: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        hour: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
+        maxWidth: Int = 1920,
+        maxHeight: Int = 1080
     ): Bitmap? {
-        cached(timeBased, hour)?.let { return it }
+        cached(timeBased, hour, maxWidth, maxHeight)?.let { return it }
         val file = file(timeBased, hour)
         if (!file.isFile) {
             copy(file).delete()
             cached = null
             return null
         }
-        val key = key(file)
+        val key = key(file, maxWidth, maxHeight)
 
         val startGeneration = generation
-        val bitmap = readCopy(file) ?: decode(file)?.also { writeCopy(file, it) } ?: return null
+        val bitmap = readCopy(file, maxWidth, maxHeight) ?: decode(file, maxWidth, maxHeight)?.also {
+            writeCopy(file, it, maxWidth, maxHeight)
+        } ?: return null
         // Do not re-retain if release() ran while decoding.
         if (startGeneration == generation) cached = key to bitmap
         return bitmap
     }
 
-    private fun decode(file: File): Bitmap? {
+    private fun decode(file: File, maxWidth: Int, maxHeight: Int): Bitmap? {
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, options)
         val turn = orientation(file)
-        options.inSampleSize = if (sideways(turn)) sampleSize(options.outHeight, options.outWidth) else sampleSize(options.outWidth, options.outHeight)
+        options.inSampleSize = if (sideways(turn)) sampleSize(options.outHeight, options.outWidth, maxWidth, maxHeight) else sampleSize(options.outWidth, options.outHeight, maxWidth, maxHeight)
         options.inJustDecodeBounds = false
         options.inPreferredConfig = Bitmap.Config.RGB_565
         // A user's file is never deleted here, even if it fails to decode.
@@ -74,18 +83,19 @@ class WallpaperLoader(private val dir: File, private val cacheDir: File) {
     /** The pixels as they are shown: a large picture takes over a second to decode at every start, these do not. */
     private fun copy(file: File) = File(cacheDir, file.name)
 
-    private fun readCopy(file: File): Bitmap? {
+    private fun readCopy(file: File, maxWidth: Int, maxHeight: Int): Bitmap? {
         val copy = copy(file)
         if (!copy.isFile) return null
         return try {
             RandomAccessFile(copy, "r").use {
                 val data = it.channel.map(FileChannel.MapMode.READ_ONLY, 0, it.length())
                 if (data.remaining() < HEADER || data.long != file.lastModified() || data.long != file.length()) return null
+                if (data.int != VERSION || data.int != maxWidth || data.int != maxHeight) return null
                 val (width, height) = data.int to data.int
                 val config = if (data.int == 1) Bitmap.Config.RGB_565 else Bitmap.Config.ARGB_8888
                 val alpha = data.int == 1
                 // Cut short, by a power cut for one.
-                if (data.remaining() != width * height * (if (config == Bitmap.Config.RGB_565) 2 else 4)) return null
+                if (data.remaining().toLong() != width.toLong() * height * (if (config == Bitmap.Config.RGB_565) 2 else 4)) return null
                 Bitmap.createBitmap(width, height, config).apply {
                     setHasAlpha(alpha)
                     copyPixelsFromBuffer(data)
@@ -97,10 +107,11 @@ class WallpaperLoader(private val dir: File, private val cacheDir: File) {
         }
     }
 
-    private fun writeCopy(file: File, bitmap: Bitmap) {
+    private fun writeCopy(file: File, bitmap: Bitmap, maxWidth: Int, maxHeight: Int) {
         if (bitmap.config != Bitmap.Config.RGB_565 && bitmap.config != Bitmap.Config.ARGB_8888) return
         val data = ByteBuffer.allocate(HEADER + bitmap.byteCount)
-        data.putLong(file.lastModified()).putLong(file.length()).putInt(bitmap.width).putInt(bitmap.height)
+        data.putLong(file.lastModified()).putLong(file.length()).putInt(VERSION).putInt(maxWidth).putInt(maxHeight)
+            .putInt(bitmap.width).putInt(bitmap.height)
             .putInt(if (bitmap.config == Bitmap.Config.RGB_565) 1 else 0).putInt(if (bitmap.hasAlpha()) 1 else 0)
         bitmap.copyPixelsToBuffer(data)
         try {
@@ -121,7 +132,8 @@ class WallpaperLoader(private val dir: File, private val cacheDir: File) {
     }
 
     private companion object {
-        /** File time and size, width, height, 16-bit colours, transparency. */
-        const val HEADER = 32
+        /** Cache format: file time/size, target size, decoded size, colour config, transparency. */
+        const val HEADER = 44
+        const val VERSION = 2
     }
 }
