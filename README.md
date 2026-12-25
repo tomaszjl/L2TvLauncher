@@ -18,11 +18,16 @@ L2TvLauncher used **~137–143 MB PSS** on the home screen. Most of that was not
 the app's Java heap (~4–9 MB), but hardware-rendered graphics: ~68 MB native
 heap plus ~32 MB EGL/GPU buffers.
 
-This fork disables hardware acceleration for the launcher activity:
+This fork disables hardware acceleration for both the home screen activity and
+the built-in OLED clock screensaver:
 
 ```xml
 <activity
     android:name=".ui.LauncherActivity"
+    android:hardwareAccelerated="false"
+    ... />
+<activity
+    android:name=".ui.OledScreensaverActivity"
     android:hardwareAccelerated="false"
     ... />
 ```
@@ -33,23 +38,28 @@ Measured on the same Shield with the same six Favorites:
 |---|---:|---:|---:|
 | Upstream release | ~137 MB | ~70 MB | ~32 MB |
 | Fork baseline (same source, new id) | 143 MB | 67.7 MB | 35 MB |
-| **Fork, software-rendered** | **37–43 MB steady** | **6.5–6.8 MB** | **8.8–10.3 MB** |
+| **Fork, software-rendered home (gradient, shield.2)** | **37–43 MB steady** | **6.5–6.8 MB** | **8.8–10.3 MB** |
+| Fork, screen saver left hardware-accelerated | ~113 MB after idle | ~67.7 MB | 8.8 MB |
+| **Fork shield.3, 1080p wallpaper, after screensaver** | **46–48 MB** | **10.6–11.8 MB** | **8.8 MB** |
 
-The fork is ~69–74% lighter in PSS than upstream on this Shield, beats the
-README's 59 MB target in steady state, and showed transient 62–69 MB samples
-immediately after reinstall (shared APK pages while the package was replaced).
-The home screen is a static card row, so software rendering is visually
-indistinguishable here; D-pad navigation, settings and backup restore were
-verified on-device.
+The fork is ~66% lighter in PSS than upstream on this Shield and beats the
+README's 59 MB target. The launcher activity uses software rendering because the
+home screen is a static card row. The OLED clock is only a few text views, so it
+is also software-rendered: otherwise starting the screensaver once initializes
+HWUI's ~65 MB native heap in the same process and it does not drop back after
+the clock exits. The shield.3 numbers include a 1080p RGB_565 day/night
+wallpaper (~4 MB native), one activity, D-pad navigation, settings, backup
+restore and a start/exit cycle of the software-rendered screensaver.
 
 If software rendering ever feels sluggish on a busier home screen, the change is
-a single manifest attribute and easy to revert or gate behind a product flavor.
+two manifest attributes and easy to revert or gate behind a product flavor.
 
 ## Changes from upstream
 
 - `applicationId = "dev.tjl.l2shield"`, label **L2TvLauncher Shield**
-- `versionCode = 10002`, `versionName = "1.0.0-shield.2"`
-- `android:hardwareAccelerated="false"` on `LauncherActivity`
+- `versionCode = 10003`, `versionName = "1.0.0-shield.3"`
+- `android:hardwareAccelerated="false"` on `LauncherActivity` and
+  `OledScreensaverActivity`
 - Official `com.leanbitlab.l2tvlauncher` / `.debug` packages are excluded from
   the fork's app grid so installing alongside does not add a stray card
   (covered by `AppRepositoryTest`)

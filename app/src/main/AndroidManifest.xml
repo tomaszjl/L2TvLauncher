@@ -69,9 +69,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <!-- The OLED clock is only a few text views. Software rendering keeps this process
+             from initializing HWUI (~65 MB native heap) after the screensaver exits. -->
         <activity
             android:name=".ui.OledScreensaverActivity"
             android:excludeFromRecents="true"
+            android:hardwareAccelerated="false"
             android:noHistory="true"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
         <service

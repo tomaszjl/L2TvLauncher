@@ -20,8 +20,8 @@ android {
         minSdk = 21
         targetSdk = 36
         // Raise both for every release; the tag must be "v" + versionName
-        versionCode = 10002
-        versionName = "1.0.0-shield.2"
+        versionCode = 10003
+        versionName = "1.0.0-shield.3"
     }
 
     // No dependency metadata blob in the APK (IzzyOnDroid/F-Droid)
