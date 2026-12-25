@@ -37,7 +37,9 @@ class AppRepository(private val context: Context, private val db: LtvDbHelper, p
         val awaited = stored.filter { it.versionCode == AWAITING_INSTALL }.mapTo(HashSet()) { it.packageName }
         // A partial list right after boot also omits apps that are still installed: delete only what PackageManager does not know.
         // This app is never listed, but a backup of LTvLauncher holds it like any other app.
-        val removed = missing.filter { it == context.packageName || it !in awaited && !isInstalled(context, it) }
+        val removed = missing.filter {
+            it == context.packageName || it in UPSTREAM_L2_PACKAGES || it !in awaited && !isInstalled(context, it)
+        }
         if (changed.isNotEmpty()) db.upsertApps(changed)
         if (removed.isNotEmpty()) {
             db.deleteApps(removed)
@@ -89,7 +91,7 @@ class AppRepository(private val context: Context, private val db: LtvDbHelper, p
             .associateBy { it.activityInfo.packageName }
         val tv = packages(Intent.CATEGORY_LEANBACK_LAUNCHER)
         val all = packages(Intent.CATEGORY_LAUNCHER) + tv
-        return (all - context.packageName).mapNotNull { (name, info) ->
+        return (all - context.packageName - UPSTREAM_L2_PACKAGES).mapNotNull { (name, info) ->
             val version = try {
                 // Both: a rebuilt app can keep its version code, and an updated system app its time.
                 pm.getPackageInfo(name, 0).let { PackageInfoCompat.getLongVersionCode(it) + it.lastUpdateTime } and Long.MAX_VALUE
@@ -107,6 +109,12 @@ class AppRepository(private val context: Context, private val db: LtvDbHelper, p
         }
     }
 }
+
+/** Official L2TvLauncher packages, kept off the grid when this Shield fork is installed alongside them. */
+private val UPSTREAM_L2_PACKAGES = setOf(
+    "com.leanbitlab.l2tvlauncher",
+    "com.leanbitlab.l2tvlauncher.debug",
+)
 
 // The flag also finds apps on an unmounted drive or in the middle of an update: deleting those would lose their place.
 internal fun isInstalled(context: Context, name: String) = try {

@@ -81,6 +81,17 @@ class AppRepositoryTest {
     }
 
     @Test
+    fun upstreamL2LauncherIsNotListedInTheFork() {
+        install("a")
+        install("com.leanbitlab.l2tvlauncher")
+        val upstream = AppEntry("com.leanbitlab.l2tvlauncher", "L2TvLauncher", 1, false, false, 0)
+        db.replaceLayout(LayoutData(listOf(upstream), emptyList(), emptyList(), emptyList()).withDefaultCategories())
+        AppRepository(context, db).refresh()
+        assertEquals(listOf("a"), names())
+        assertEquals(0, db.readLayout().categoryApps.count { it.packageName == upstream.packageName })
+    }
+
+    @Test
     fun anAppWithNothingToLaunchHasNoCard() {
         install("a")
         install("b")

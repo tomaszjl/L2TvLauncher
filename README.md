@@ -33,13 +33,14 @@ Measured on the same Shield with the same six Favorites:
 |---|---:|---:|---:|
 | Upstream release | ~137 MB | ~70 MB | ~32 MB |
 | Fork baseline (same source, new id) | 143 MB | 67.7 MB | 35 MB |
-| **Fork, software-rendered** | **37.4 MB** | **6.6 MB** | **8.8 MB** |
+| **Fork, software-rendered** | **37–41 MB steady** | **6.5–6.6 MB** | **8.8 MB** |
 
-After opening and closing the settings drawer, the fork settles around ~53 MB
-PSS — still well below the README's 59 MB target and ~74% below upstream on
-this Shield. The home screen is a static card row, so software rendering is
-visually indistinguishable here; D-pad navigation, settings and backup restore
-were verified on-device.
+The fork is ~71–74% lighter in PSS than upstream on this Shield, beats the
+README's 59 MB target in steady state, and had one transient ~62 MB sample
+immediately after reinstall (shared APK pages while the package was replaced).
+The home screen is a static card row, so software rendering is visually
+indistinguishable here; D-pad navigation, settings and backup restore were
+verified on-device.
 
 If software rendering ever feels sluggish on a busier home screen, the change is
 a single manifest attribute and easy to revert or gate behind a product flavor.
@@ -47,8 +48,11 @@ a single manifest attribute and easy to revert or gate behind a product flavor.
 ## Changes from upstream
 
 - `applicationId = "dev.tjl.l2shield"`, label **L2TvLauncher Shield**
-- `versionCode = 10001`, `versionName = "1.0.0-shield.1"`
+- `versionCode = 10002`, `versionName = "1.0.0-shield.2"`
 - `android:hardwareAccelerated="false"` on `LauncherActivity`
+- Official `com.leanbitlab.l2tvlauncher` / `.debug` packages are excluded from
+  the fork's app grid so installing alongside does not add a stray card
+  (covered by `AppRepositoryTest`)
 - Fork CI workflow and Dependabot config
 - Everything else (UI, features, backup format, Home button fix, etc.) is
   unchanged upstream L2TvLauncher 1.0.0.
