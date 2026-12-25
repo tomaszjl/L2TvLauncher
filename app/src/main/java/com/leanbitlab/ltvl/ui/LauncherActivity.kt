@@ -207,8 +207,7 @@ class LauncherActivity : Activity(), HomeHost {
     override fun onStart() {
         super.onStart()
         // Before the first frame, or the gradient shows until the picture is loaded again.
-        val target = wallpaperTarget()
-        app.wallpaper.cached(app.prefs.timeBasedWallpaper, maxWidth = target.first, maxHeight = target.second)?.let(views.wallpaper::setImageBitmap)
+        app.wallpaper.cached(app.prefs.timeBasedWallpaper)?.let(views.wallpaper::setImageBitmap)
         focusAnimator()?.resume()
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_TIME_TICK)
@@ -265,12 +264,6 @@ class LauncherActivity : Activity(), HomeHost {
         goToTop = intent.flags and Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT == 0
         if (goToTop) { lastFocus = null; pendingWatch = null }
         closeDrawer()
-    }
-
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        // A display size/density change can turn the window 4K or back: decode the wallpaper for the new size.
-        loadWallpaper()
     }
 
     private var goToTop = false
@@ -764,25 +757,16 @@ class LauncherActivity : Activity(), HomeHost {
     private var wallpaperJob: Job? = null
     private var wallpaperShown = ""
 
-    /** Decode the wallpaper for the current window, capped at 4K. A 1080p TV still decodes at 1080p. */
-    private fun wallpaperTarget(): Pair<Int, Int> {
-        val metrics = resources.displayMetrics
-        return minOf(metrics.widthPixels, 3840).coerceAtLeast(1) to minOf(metrics.heightPixels, 2160).coerceAtLeast(1)
-    }
-
     private fun loadWallpaper() {
         val backdrop = BACKDROPS.find { it.id == app.prefs.gradientId } ?: BACKDROPS.first()
         val gradient = backdrop.drawable(resources.displayMetrics)
         val timeBased = app.prefs.timeBasedWallpaper
-        val target = wallpaperTarget()
         // With a picture, whatever is on the screen stays until it is loaded: no flash of the gradient at the start.
         if (!app.wallpaper.exists(timeBased)) views.root.background = gradient
         wallpaperShown = app.wallpaper.name(timeBased)
         wallpaperJob?.cancel() // an older, slower load must not replace this one
         wallpaperJob = scope.launch {
-            val bitmap = withContext(app.iconDispatcher) {
-                app.wallpaper.load(timeBased, maxWidth = target.first, maxHeight = target.second)
-            }
+            val bitmap = withContext(app.iconDispatcher) { app.wallpaper.load(timeBased) }
             views.wallpaper.setImageBitmap(bitmap)
             // A picture covers the whole screen: do not paint the gradient under it on every frame.
             views.root.background = if (bitmap == null || bitmap.hasAlpha()) gradient else null
