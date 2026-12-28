@@ -20,8 +20,8 @@ android {
         minSdk = 21
         targetSdk = 36
         // Raise both for every release; the tag must be "v" + versionName
-        versionCode = 10006
-        versionName = "1.0.0-shield.6"
+        versionCode = 10007
+        versionName = "1.0.0-shield.7"
     }
 
     // No dependency metadata blob in the APK (IzzyOnDroid/F-Droid)
@@ -52,7 +52,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release")
         }
     }
@@ -72,6 +72,8 @@ dependencies {
     implementation("androidx.recyclerview:recyclerview:1.4.0")
     implementation("androidx.tvprovider:tvprovider:1.1.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.16.1")

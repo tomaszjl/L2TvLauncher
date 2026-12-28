@@ -177,4 +177,5 @@
     <string name="theme_capsule">Capsule</string>
     <string name="start_on_boot_hint">On this Android version, starting on boot needs the Home button fix.</string>
     <string name="background_apps_closed">Background apps closed</string>
+    <string name="free_memory_shizuku_needed">Start Shizuku and allow L2 access, then try again</string>
 </resources>

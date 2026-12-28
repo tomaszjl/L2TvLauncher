@@ -176,4 +176,5 @@
     <string name="theme_capsule">Капсула</string>
     <string name="start_on_boot_hint">В этой версии Android для запуска при загрузке нужно исправление кнопки «Домой».</string>
     <string name="background_apps_closed">Фоновые приложения закрыты</string>
+    <string name="free_memory_shizuku_needed">Запустите Shizuku и разрешите доступ L2, затем повторите попытку</string>
 </resources>

@@ -176,4 +176,5 @@
     <string name="theme_capsule">胶囊</string>
     <string name="start_on_boot_hint">在此 Android 版本上，开机启动需要开启主屏幕按钮修复。</string>
     <string name="background_apps_closed">已关闭后台应用</string>
+    <string name="free_memory_shizuku_needed">启动 Shizuku 并允许 L2 访问，然后重试</string>
 </resources>

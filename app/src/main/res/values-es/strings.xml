@@ -176,4 +176,5 @@
     <string name="theme_capsule">Cápsula</string>
     <string name="start_on_boot_hint">En esta versión de Android, iniciar al arrancar necesita la corrección del botón de inicio.</string>
     <string name="background_apps_closed">Aplicaciones en segundo plano cerradas</string>
+    <string name="free_memory_shizuku_needed">Inicia Shizuku y permite el acceso a L2, luego inténtalo de nuevo</string>
 </resources>

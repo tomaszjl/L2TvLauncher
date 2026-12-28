@@ -176,4 +176,5 @@
     <string name="theme_capsule">कैप्सूल</string>
     <string name="start_on_boot_hint">इस Android संस्करण पर, बूट पर शुरू होने के लिए होम बटन फ़िक्स ज़रूरी है।</string>
     <string name="background_apps_closed">पृष्ठभूमि ऐप बंद कर दिए गए</string>
+    <string name="free_memory_shizuku_needed">Shizuku शुरू करें और L2 को एक्सेस दें, फिर दोबारा कोशिश करें</string>
 </resources>

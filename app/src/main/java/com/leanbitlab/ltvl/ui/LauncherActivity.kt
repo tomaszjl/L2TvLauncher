@@ -25,11 +25,14 @@ import android.provider.Settings
 import android.content.pm.PackageManager
 import androidx.annotation.RequiresApi
 import com.leanbitlab.ltvl.data.WATCH_PERMISSION
+import com.leanbitlab.ltvl.system.HomePressTracker
 import com.leanbitlab.ltvl.system.WeatherReceiver
+import com.leanbitlab.ltvl.system.freeBackgroundMemory
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.TypedValue
 import android.view.KeyEvent
 import android.view.SoundEffectConstants
@@ -264,7 +267,10 @@ class LauncherActivity : Activity(), HomeHost {
         goToTop = intent.flags and Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT == 0
         if (goToTop) { lastFocus = null; pendingWatch = null }
         closeDrawer()
+        if (homePresses.pressed(SystemClock.uptimeMillis())) freeBackgroundMemory(this)
     }
+
+    private val homePresses = HomePressTracker()
 
     private var goToTop = false
 

@@ -176,4 +176,5 @@
     <string name="theme_capsule">كبسولة</string>
     <string name="start_on_boot_hint">في هذا الإصدار من Android، يتطلب البدء عند التشغيل تفعيل إصلاح زر الصفحة الرئيسية.</string>
     <string name="background_apps_closed">تم إغلاق التطبيقات في الخلفية</string>
+    <string name="free_memory_shizuku_needed">ابدأ Shizuku واسمح لـ L2 بالوصول، ثم حاول مرة أخرى</string>
 </resources>

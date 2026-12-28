@@ -61,14 +61,23 @@ two manifest attributes and easy to revert or gate behind a product flavor.
 ## Changes from upstream
 
 - `applicationId = "dev.tjl.l2shield"`, label **L2TvLauncher Shield**
-- `versionCode = 10006`, `versionName = "1.0.0-shield.6"`
+- `versionCode = 10007`, `versionName = "1.0.0-shield.7"`
 - `android:hardwareAccelerated="false"` on `LauncherActivity` and
   `OledScreensaverActivity`
-- Double-pressing Home (two presses within 500 ms) frees RAM by closing
-  background processes of other user-installed apps, drops cached icons and
-  shows a toast. System apps, the fork itself and Tiny Remap are skipped. This
-  uses the Home button fix accessibility service, which sees physical Home
-  presses globally; `KILL_BACKGROUND_PROCESSES` is a normal permission.
+- Double-pressing Home (two presses within 500 ms) frees RAM by running
+  `am kill-all` through Shizuku, dropping cached icons and showing a toast.
+  The foreground launcher, accessibility-bound Tiny Remap and the Shizuku server
+  stay alive; cached/background apps and services (e.g. Wholphin, Play Store and
+  GMS caches) are closed. It
+  is detected both in the Home button fix accessibility service (physical remote
+  Home presses) and in `LauncherActivity.onNewIntent` (system Home events /
+  when the service is off), with a cleanup debounce so a physical double press
+  only cleans and toasts once. Shizuku must be running and L2 granted access;
+  the first double press opens Shizuku's permission prompt. This is needed
+  because the Shield's Android 11 system rejects `killBackgroundProcesses` for
+  other apps (and system-wide kill for non-system apps). Shizuku API/provider
+  13.1.5 is bundled (provider disabled below Android 6; keep rules in
+  `app/proguard-rules.pro`), adding the `moe.shizuku...API_V23` permission.
 - Official `com.leanbitlab.l2tvlauncher` / `.debug` packages are excluded from
   the fork's app grid so installing alongside does not add a stray card
   (covered by `AppRepositoryTest`)
