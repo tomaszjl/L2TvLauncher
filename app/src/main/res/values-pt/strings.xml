@@ -175,4 +175,5 @@
     <string name="theme_classic">Clássico</string>
     <string name="theme_capsule">Cápsula</string>
     <string name="start_on_boot_hint">Nesta versão do Android, iniciar no arranque precisa da correção do botão Home.</string>
+    <string name="background_apps_closed">Aplicativos em segundo plano fechados</string>
 </resources>

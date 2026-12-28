@@ -175,4 +175,5 @@
     <string name="theme_classic">클래식</string>
     <string name="theme_capsule">캡슐</string>
     <string name="start_on_boot_hint">이 Android 버전에서는 부팅 시 시작하려면 홈 버튼 수정이 필요합니다.</string>
+    <string name="background_apps_closed">백그라운드 앱을 닫았습니다</string>
 </resources>

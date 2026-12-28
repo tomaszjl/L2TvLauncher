@@ -175,4 +175,5 @@
     <string name="theme_classic">Klassisch</string>
     <string name="theme_capsule">Kapsel</string>
     <string name="start_on_boot_hint">Bei dieser Android-Version braucht der Start beim Booten die Korrektur der Home-Taste.</string>
+    <string name="background_apps_closed">Hintergrund-Apps geschlossen</string>
 </resources>

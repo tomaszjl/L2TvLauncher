@@ -175,4 +175,5 @@
     <string name="theme_classic">Klasično</string>
     <string name="theme_capsule">Kapsula</string>
     <string name="start_on_boot_hint">V tej različici Androida zagon ob vklopu potrebuje popravek gumba Domov.</string>
+    <string name="background_apps_closed">Aplikacije v ozadju zaprte</string>
 </resources>

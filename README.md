@@ -40,7 +40,7 @@ Measured on the same Shield with the same six Favorites:
 | Fork baseline (same source, new id) | 143 MB | 67.7 MB | 35 MB |
 | **Fork, software-rendered home (gradient, shield.2)** | **37–43 MB steady** | **6.5–6.8 MB** | **8.8–10.3 MB** |
 | Fork, screen saver left hardware-accelerated | ~113 MB after idle | ~67.7 MB | 8.8 MB |
-| **Fork shield.3/5, 1080p wallpaper, after screensaver** | **46–48 MB** | **10.6–11.8 MB** | **8.8 MB** |
+| **Fork shield.3+, 1080p wallpaper, after screensaver** | **46–48 MB** | **10.6–11.8 MB** | **8.8 MB** |
 
 The fork is ~66% lighter in PSS than upstream on this Shield and beats the
 README's 59 MB target. The launcher activity uses software rendering because the
@@ -61,9 +61,14 @@ two manifest attributes and easy to revert or gate behind a product flavor.
 ## Changes from upstream
 
 - `applicationId = "dev.tjl.l2shield"`, label **L2TvLauncher Shield**
-- `versionCode = 10005`, `versionName = "1.0.0-shield.5"`
+- `versionCode = 10006`, `versionName = "1.0.0-shield.6"`
 - `android:hardwareAccelerated="false"` on `LauncherActivity` and
   `OledScreensaverActivity`
+- Double-pressing Home (two presses within 500 ms) frees RAM by closing
+  background processes of other user-installed apps, drops cached icons and
+  shows a toast. System apps, the fork itself and Tiny Remap are skipped. This
+  uses the Home button fix accessibility service, which sees physical Home
+  presses globally; `KILL_BACKGROUND_PROCESSES` is a normal permission.
 - Official `com.leanbitlab.l2tvlauncher` / `.debug` packages are excluded from
   the fork's app grid so installing alongside does not add a stray card
   (covered by `AppRepositoryTest`)

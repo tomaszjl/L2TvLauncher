@@ -175,4 +175,5 @@
     <string name="theme_classic">Класична</string>
     <string name="theme_capsule">Капсула</string>
     <string name="start_on_boot_hint">У цій версії Android для запуску під час завантаження потрібне виправлення кнопки «Додому».</string>
+    <string name="background_apps_closed">Фонові застосунки закрито</string>
 </resources>

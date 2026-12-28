@@ -175,4 +175,5 @@
     <string name="theme_classic">Classique</string>
     <string name="theme_capsule">Capsule</string>
     <string name="start_on_boot_hint">Sur cette version d\'Android, le lancement au démarrage nécessite le correctif du bouton Accueil.</string>
+    <string name="background_apps_closed">Applications en arrière-plan fermées</string>
 </resources>

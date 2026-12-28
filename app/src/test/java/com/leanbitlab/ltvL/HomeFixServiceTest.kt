@@ -1,8 +1,13 @@
 package com.leanbitlab.ltvL
 
 import android.accessibilityservice.AccessibilityService
+import android.app.ActivityManager
+import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.KeyEvent
 import org.junit.Assert.assertEquals
@@ -14,6 +19,9 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowSystemClock
+import org.robolectric.shadows.ShadowToast
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 class HomeFixServiceTest {
@@ -30,6 +38,44 @@ class HomeFixServiceTest {
         assertTrue(send(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_HOME))
         assertEquals("com.leanbitlab.ltvl.ui.LauncherActivity", shadowOf(service).nextStartedActivity.component?.className)
         assertNull(shadowOf(service).nextStartedActivity) // the release does not open it twice
+    }
+
+    private fun pressHome(service: LauncherAccessibilityService) {
+        val press = LauncherAccessibilityService::class.java
+            .getDeclaredMethod("onKeyEvent", KeyEvent::class.java).apply { isAccessible = true }
+        press.invoke(service, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_HOME))
+        press.invoke(service, KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_HOME))
+    }
+
+    private fun installMemoryHog() {
+        val info = ApplicationInfo().apply { packageName = "com.example.memoryhog" }
+        val pkg = PackageInfo().apply { packageName = info.packageName; applicationInfo = info }
+        shadowOf(app.packageManager).installPackage(pkg)
+    }
+
+    @Test
+    fun doubleHomeFreesBackgroundMemory() {
+        installMemoryHog()
+        val service = Robolectric.setupService(LauncherAccessibilityService::class.java)
+        pressHome(service)
+        assertNull(shadowOf(app.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).backgroundPackage)
+        pressHome(service)
+        assertEquals(
+            "com.example.memoryhog",
+            shadowOf(app.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).backgroundPackage
+        )
+        assertEquals("Background apps closed", ShadowToast.getTextOfLatestToast())
+    }
+
+    @Test
+    fun secondHomeAfterTheTimeoutIsNotADoublePress() {
+        installMemoryHog()
+        val service = Robolectric.setupService(LauncherAccessibilityService::class.java)
+        pressHome(service)
+        ShadowSystemClock.advanceBy(600, TimeUnit.MILLISECONDS)
+        pressHome(service)
+        assertNull(shadowOf(app.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).backgroundPackage)
+        assertEquals(0, ShadowToast.shownToastCount())
     }
 
     private val app = RuntimeEnvironment.getApplication()

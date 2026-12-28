@@ -175,4 +175,5 @@
     <string name="theme_classic">क्लासिक</string>
     <string name="theme_capsule">कैप्सूल</string>
     <string name="start_on_boot_hint">इस Android संस्करण पर, बूट पर शुरू होने के लिए होम बटन फ़िक्स ज़रूरी है।</string>
+    <string name="background_apps_closed">पृष्ठभूमि ऐप बंद कर दिए गए</string>
 </resources>
